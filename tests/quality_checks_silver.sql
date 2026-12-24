@@ -63,7 +63,6 @@ FROM silver.crm_prd_info
 WHERE prd_end_dt < prd_start_dt;
 
 -- Categories with no match in the ERP category table
--- Known exception: CO_PE (7 pedal products); the ERP lists Pedals as CO_PD
 SELECT cat_id, COUNT(*) AS product_count
 FROM silver.crm_prd_info
 WHERE cat_id NOT IN (SELECT id FROM silver.erp_px_cat_g1v2)

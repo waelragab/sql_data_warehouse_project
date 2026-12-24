@@ -10,7 +10,7 @@ WARNING:
     If 'DataWarehouse' already exists, it is DROPPED and all of its data is
     permanently deleted.
 
-Run order: 1 of 5
+Run order: 1 of 6
 ===============================================================================
 */
 

@@ -9,7 +9,7 @@ data from two source systems (CRM and ERP) into one model for analysis.
 |---|---|---|
 | **Bronze** | Raw copy of the CSV files, with no cleaning | Done |
 | **Silver** | Cleaned and standardized data | Done |
-| **Gold** | Business-ready views for reporting | Not started |
+| **Gold** | Business-ready views for reporting | Done |
 
 ### Silver progress
 
@@ -20,6 +20,12 @@ data from two source systems (CRM and ERP) into one model for analysis.
 - [x] `erp_loc_a101`
 - [x] `erp_px_cat_g1v2`
 
+### Gold progress
+
+- [x] `dim_customers`
+- [x] `dim_products`
+- [x] `fact_sales`
+
 ## Project structure
 
 ```
@@ -27,7 +33,7 @@ scripts/
   init_database.sql   Creates the database and schemas
   bronze/             Tables and load procedure for the raw data
   silver/             Tables and load procedure for the cleaned data
-  gold/               Business-ready views (not started)
+  gold/               Business-ready views
 tests/                Data quality checks
 ```
 
@@ -45,6 +51,8 @@ change the paths in `scripts/bronze/proc_load_bronze.sql` if yours are elsewhere
 4. Run `scripts/silver/ddl_silver.sql`
 5. Run `scripts/silver/proc_load_silver.sql`, then `EXEC silver.load_silver;`
 6. Run `tests/quality_checks_silver.sql`
+7. Run `scripts/gold/ddl_gold.sql`
+8. Run `tests/quality_checks_gold.sql`
 
 ## Data issues found
 
@@ -55,13 +63,14 @@ change the paths in `scripts/bronze/proc_load_bronze.sql` if yours are elsewhere
 | `crm_cust_info` | Extra spaces in names; coded values | Trim names; replace codes with full words |
 | `crm_prd_info` | 200 end dates fall before the start date | Rebuild each end date from the next version's start date |
 | `crm_prd_info` | 2 missing costs | Set to 0 |
-| `crm_prd_info` | Category `CO_PE` (7 products, all pedals) is not in the ERP category file, which lists Pedals as `CO_PD` | Open |
+| `crm_prd_info` | Category `CO_PE` (7 products, all pedals) is not in the ERP category file, which lists Pedals as `CO_PD` | Change the code to `CO_PD` |
 | `crm_sales_details` | Dates stored as numbers; 19 order dates are invalid | Convert to `DATE`; set invalid ones to `NULL` |
 | `crm_sales_details` | 35 rows where sales, quantity and price are missing, invalid or don't match | Recalculate sales or price from the other two values |
 | `erp_cust_az12` | `NAS` prefix on some customer IDs | Remove it so the IDs match the CRM |
 | `erp_cust_az12` | 16 birthdates in the future | Set to `NULL` |
 | `erp_cust_az12` | Gender mixes codes, full words and blanks | Standardize to `Male`, `Female` or `n/a` |
 | `erp_cust_az12` | The file's last row (`AW00029483`) is not loaded: it ends on an empty value with no line break | Open |
+| `crm_cust_info`, `erp_cust_az12` | The two systems disagree on gender for 57 customers | Use the CRM value in gold; use the ERP only when the CRM has none |
 | `erp_loc_a101` | Customer IDs contain a `-` that the CRM doesn't use | Remove it so the IDs match |
 | `erp_loc_a101` | Countries mix codes, full names and blanks | Standardize the names; set blanks to `n/a` |
 

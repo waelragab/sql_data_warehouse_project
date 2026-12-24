@@ -10,7 +10,7 @@ Purpose:
 WARNING:
     Existing bronze tables are dropped and their data is lost.
 
-Run order: 2 of 5
+Run order: 2 of 6
 ===============================================================================
 */
 

@@ -16,7 +16,7 @@ Progress:
     [x] erp_loc_a101
     [x] erp_px_cat_g1v2
 
-Run order: 5 of 5
+Run order: 5 of 6
 ===============================================================================
 */
 
@@ -94,7 +94,10 @@ BEGIN
             -- The source key holds two values, e.g. 'CO-RF-FR-R92B-58':
             -- 'CO-RF' is the category (ERP writes it 'CO_RF'), the rest is the
             -- product key used in crm_sales_details
-            REPLACE(SUBSTRING(prd_key, 1, 5), '-', '_') AS cat_id,
+            CASE
+                WHEN SUBSTRING(prd_key, 1, 5) = 'CO-PE' THEN 'CO_PD' -- Pedals: the ERP uses a different code
+                ELSE REPLACE(SUBSTRING(prd_key, 1, 5), '-', '_')
+            END AS cat_id,
             SUBSTRING(prd_key, 7, LEN(prd_key))         AS prd_key,
             prd_nm,
             ISNULL(prd_cost, 0) AS prd_cost, -- Missing costs become 0
