@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Original scripts from before the reorganization (kept locally only)
+archive/
+
+# Local secrets
+.env
+
+# Course material (kept locally only)
+/00_setup/
+/01_datasets/
+/02_docs/
+/reference/

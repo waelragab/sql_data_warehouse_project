@@ -1,35 +1,37 @@
 /*
-
-==========================================================================
+===============================================================================
 Create Database and Schemas
-==========================================================================
+===============================================================================
+Purpose:
+    Creates the 'DataWarehouse' database and its three schemas:
+    bronze (raw data), silver (cleaned data) and gold (business-ready data).
 
-Script Purpose:
-This script creates a new database named 'DataWarehouse' after checking if it already exists.
-If the database exists, it is dropped and recreated. Additionally, the script sets up three schemas within the database: 'bronze', 'silver' , and 'gold'
 WARNING:
-Running this script will drop the entire 'Datawarehouse' database if it exists.
-All data in the database will be permanently deleted. Proceed with caution and ensure you have proper backups before running this script.
+    If 'DataWarehouse' already exists, it is DROPPED and all of its data is
+    permanently deleted.
+
+Run order: 1 of 5
+===============================================================================
 */
 
-Use master;
+USE master;
+GO
 
--- Drop and recreate the 'Datawarehouse' database
+-- Drop the database if it already exists
 IF EXISTS (SELECT 1 FROM sys.databases WHERE name = 'DataWarehouse')
 BEGIN
-    ALTER DATABASE Datawarehouse SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    ALTER DATABASE DataWarehouse SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
     DROP DATABASE DataWarehouse;
 END;
 GO
 
--- Create a new database for the data warehouse
 CREATE DATABASE DataWarehouse;
 GO
 
 USE DataWarehouse;
 GO
 
--- Create schemas for different layers of the data warehouse
+-- One schema per layer
 CREATE SCHEMA bronze;
 GO
 
