@@ -68,3 +68,37 @@ SELECT cat_id, COUNT(*) AS product_count
 FROM silver.crm_prd_info
 WHERE cat_id NOT IN (SELECT id FROM bronze.erp_px_cat_g1v2)
 GROUP BY cat_id;
+
+-- =============================================================================
+-- silver.crm_sales_details
+-- =============================================================================
+
+-- Duplicate order lines
+SELECT sls_ord_num, sls_prd_key, COUNT(*) AS row_count
+FROM silver.crm_sales_details
+GROUP BY sls_ord_num, sls_prd_key
+HAVING COUNT(*) > 1;
+
+-- Order date after the shipping or due date
+SELECT sls_ord_num, sls_order_dt, sls_ship_dt, sls_due_dt
+FROM silver.crm_sales_details
+WHERE sls_order_dt > sls_ship_dt OR sls_order_dt > sls_due_dt;
+
+-- Missing order dates
+-- Known exception: 19 rows, where the source date is invalid
+SELECT sls_ord_num, sls_prd_key
+FROM silver.crm_sales_details
+WHERE sls_order_dt IS NULL;
+
+-- Sales, quantity or price missing, not positive, or not matching
+SELECT sls_ord_num, sls_sales, sls_quantity, sls_price
+FROM silver.crm_sales_details
+WHERE sls_sales IS NULL OR sls_quantity IS NULL OR sls_price IS NULL
+   OR sls_sales <= 0 OR sls_quantity <= 0 OR sls_price <= 0
+   OR sls_sales != sls_quantity * sls_price;
+
+-- Sales with no matching product or customer
+SELECT sls_ord_num, sls_prd_key, sls_cust_id
+FROM silver.crm_sales_details
+WHERE sls_prd_key NOT IN (SELECT prd_key FROM silver.crm_prd_info)
+   OR sls_cust_id NOT IN (SELECT cst_id FROM silver.crm_cust_info);

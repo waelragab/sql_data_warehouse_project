@@ -8,14 +8,14 @@ data from two source systems (CRM and ERP) into one model for analysis.
 | Layer | Purpose | Status |
 |---|---|---|
 | **Bronze** | Raw copy of the CSV files, with no cleaning | Done |
-| **Silver** | Cleaned and standardized data | In progress (2 of 6 tables) |
+| **Silver** | Cleaned and standardized data | In progress (3 of 6 tables) |
 | **Gold** | Business-ready views for reporting | Not started |
 
 ### Silver progress
 
 - [x] `crm_cust_info`
 - [x] `crm_prd_info`
-- [ ] `crm_sales_details`
+- [x] `crm_sales_details`
 - [ ] `erp_cust_az12`
 - [ ] `erp_loc_a101`
 - [ ] `erp_px_cat_g1v2`
@@ -56,6 +56,8 @@ change the paths in `scripts/bronze/proc_load_bronze.sql` if yours are elsewhere
 | `crm_prd_info` | 200 end dates fall before the start date | Rebuild each end date from the next version's start date |
 | `crm_prd_info` | 2 missing costs | Set to 0 |
 | `crm_prd_info` | Category `CO_PE` (7 products) is not in the ERP category file | Left as is |
+| `crm_sales_details` | Dates stored as numbers; 19 order dates are invalid | Convert to `DATE`; set invalid ones to `NULL` |
+| `crm_sales_details` | 35 rows where sales, quantity and price are missing, invalid or don't match | Recalculate sales or price from the other two values |
 | `erp_cust_az12` | The file's last row (`AW00029483`) is not loaded: it ends on an empty value with no line break | Open |
 
 ## Credits
