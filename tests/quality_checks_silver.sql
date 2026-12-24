@@ -3,8 +3,8 @@
 Quality Checks: Silver Layer
 ===============================================================================
 Purpose:
-    Checks the silver tables cleaned so far. Add checks here as you finish each
-    remaining table.
+    Checks every table in the silver layer for missing, duplicate, invalid or
+    unmatched values.
 
 Usage:
     Run after EXEC silver.load_silver;
@@ -63,10 +63,10 @@ FROM silver.crm_prd_info
 WHERE prd_end_dt < prd_start_dt;
 
 -- Categories with no match in the ERP category table
--- Known exception: CO_PE (7 products) is missing from the source file
+-- Known exception: CO_PE (7 pedal products); the ERP lists Pedals as CO_PD
 SELECT cat_id, COUNT(*) AS product_count
 FROM silver.crm_prd_info
-WHERE cat_id NOT IN (SELECT id FROM bronze.erp_px_cat_g1v2)
+WHERE cat_id NOT IN (SELECT id FROM silver.erp_px_cat_g1v2)
 GROUP BY cat_id;
 
 -- =============================================================================
@@ -102,3 +102,72 @@ SELECT sls_ord_num, sls_prd_key, sls_cust_id
 FROM silver.crm_sales_details
 WHERE sls_prd_key NOT IN (SELECT prd_key FROM silver.crm_prd_info)
    OR sls_cust_id NOT IN (SELECT cst_id FROM silver.crm_cust_info);
+
+-- =============================================================================
+-- silver.erp_cust_az12
+-- =============================================================================
+
+-- Missing or duplicate customer IDs
+SELECT cid, COUNT(*) AS row_count
+FROM silver.erp_cust_az12
+GROUP BY cid
+HAVING COUNT(*) > 1 OR cid IS NULL;
+
+-- Customer IDs with no match in the CRM
+SELECT cid
+FROM silver.erp_cust_az12
+WHERE cid NOT IN (SELECT cst_key FROM silver.crm_cust_info);
+
+-- Birthdates in the future
+SELECT cid, bdate
+FROM silver.erp_cust_az12
+WHERE bdate > GETDATE();
+
+-- Unexpected gender values
+SELECT DISTINCT gen
+FROM silver.erp_cust_az12
+WHERE gen NOT IN ('Male', 'Female', 'n/a');
+
+-- =============================================================================
+-- silver.erp_loc_a101
+-- =============================================================================
+
+-- Missing or duplicate customer IDs
+SELECT cid, COUNT(*) AS row_count
+FROM silver.erp_loc_a101
+GROUP BY cid
+HAVING COUNT(*) > 1 OR cid IS NULL;
+
+-- Customer IDs with no match in the CRM
+SELECT cid
+FROM silver.erp_loc_a101
+WHERE cid NOT IN (SELECT cst_key FROM silver.crm_cust_info);
+
+-- Unexpected countries (update this list if the business adds new ones)
+SELECT DISTINCT cntry
+FROM silver.erp_loc_a101
+WHERE cntry IS NULL
+   OR cntry NOT IN ('Australia', 'Canada', 'France', 'Germany',
+                    'United Kingdom', 'United States', 'n/a');
+
+-- =============================================================================
+-- silver.erp_px_cat_g1v2
+-- =============================================================================
+
+-- Missing or duplicate category IDs
+SELECT id, COUNT(*) AS row_count
+FROM silver.erp_px_cat_g1v2
+GROUP BY id
+HAVING COUNT(*) > 1 OR id IS NULL;
+
+-- Missing values or extra spaces
+SELECT id, cat, subcat, maintenance
+FROM silver.erp_px_cat_g1v2
+WHERE cat IS NULL OR subcat IS NULL OR maintenance IS NULL
+   OR DATALENGTH(cat) != DATALENGTH(TRIM(cat))
+   OR DATALENGTH(subcat) != DATALENGTH(TRIM(subcat));
+
+-- Unexpected maintenance values
+SELECT DISTINCT maintenance
+FROM silver.erp_px_cat_g1v2
+WHERE maintenance NOT IN ('Yes', 'No');

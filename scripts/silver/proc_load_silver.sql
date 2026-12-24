@@ -12,9 +12,9 @@ Progress:
     [x] crm_cust_info
     [x] crm_prd_info
     [x] crm_sales_details
-    [ ] erp_cust_az12
-    [ ] erp_loc_a101
-    [ ] erp_px_cat_g1v2
+    [x] erp_cust_az12
+    [x] erp_loc_a101
+    [x] erp_px_cat_g1v2
 
 Run order: 5 of 5
 ===============================================================================
@@ -167,15 +167,75 @@ BEGIN
             END AS sls_price
         FROM bronze.crm_sales_details;
 
-        -- TODO: erp_cust_az12
-        --       Remove the 'NAS' prefix from cid; set future birthdates to NULL;
-        --       standardize gen
+        PRINT '-------------------------------';
+        PRINT 'Loading ERP Tables...';
+        PRINT '-------------------------------';
 
-        -- TODO: erp_loc_a101
-        --       Remove '-' from cid; standardize country names; handle blanks
+        -- ---------------------------------------------------------------------
+        -- erp_cust_az12
+        -- ---------------------------------------------------------------------
+        PRINT '>> silver.erp_cust_az12';
+        TRUNCATE TABLE silver.erp_cust_az12;
+        INSERT INTO silver.erp_cust_az12 (
+            cid,
+            bdate,
+            gen
+        )
+        SELECT
+            -- Some IDs have a 'NAS' prefix; without it they match
+            -- crm_cust_info.cst_key
+            CASE
+                WHEN cid LIKE 'NAS%' THEN SUBSTRING(cid, 4, LEN(cid))
+                ELSE cid
+            END AS cid,
+            CASE
+                WHEN bdate > GETDATE() THEN NULL -- Birthdates can't be in the future
+                ELSE bdate
+            END AS bdate,
+            CASE -- The source mixes codes and full words
+                WHEN UPPER(TRIM(gen)) IN ('M', 'MALE') THEN 'Male'
+                WHEN UPPER(TRIM(gen)) IN ('F', 'FEMALE') THEN 'Female'
+                ELSE 'n/a'
+            END AS gen
+        FROM bronze.erp_cust_az12;
 
-        -- TODO: erp_px_cat_g1v2
-        --       Check quality, then copy across
+        -- ---------------------------------------------------------------------
+        -- erp_loc_a101
+        -- ---------------------------------------------------------------------
+        PRINT '>> silver.erp_loc_a101';
+        TRUNCATE TABLE silver.erp_loc_a101;
+        INSERT INTO silver.erp_loc_a101 (
+            cid,
+            cntry
+        )
+        SELECT
+            REPLACE(cid, '-', '') AS cid, -- 'AW-00011000' -> 'AW00011000', to match the CRM
+            CASE -- The source mixes country codes and full names
+                WHEN UPPER(TRIM(cntry)) IN ('US', 'USA', 'UNITED STATES') THEN 'United States'
+                WHEN UPPER(TRIM(cntry)) IN ('DE', 'GERMANY') THEN 'Germany'
+                WHEN cntry IS NULL OR TRIM(cntry) = '' THEN 'n/a'
+                ELSE TRIM(cntry)
+            END AS cntry
+        FROM bronze.erp_loc_a101;
+
+        -- ---------------------------------------------------------------------
+        -- erp_px_cat_g1v2
+        -- ---------------------------------------------------------------------
+        -- The source is already clean, so it is copied as it is
+        PRINT '>> silver.erp_px_cat_g1v2';
+        TRUNCATE TABLE silver.erp_px_cat_g1v2;
+        INSERT INTO silver.erp_px_cat_g1v2 (
+            id,
+            cat,
+            subcat,
+            maintenance
+        )
+        SELECT
+            id,
+            cat,
+            subcat,
+            maintenance
+        FROM bronze.erp_px_cat_g1v2;
     END TRY
     BEGIN CATCH
         PRINT '======================================';
