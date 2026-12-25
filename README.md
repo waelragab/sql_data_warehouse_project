@@ -31,6 +31,8 @@ The three views form a star schema, drawn in
 [docs/data_integration.drawio](docs/data_integration.drawio) shows how the CRM and
 ERP tables connect. Open both with Draw.io.
 
+Every column is described in the [data catalog](docs/data_catalog.md).
+
 ## Project structure
 
 ```
@@ -40,7 +42,7 @@ scripts/
   silver/             Tables and load procedure for the cleaned data
   gold/               Business-ready views
 tests/                Data quality checks
-docs/                 Data model and data integration diagrams
+docs/                 Diagrams and data catalog
 ```
 
 ## How to run
