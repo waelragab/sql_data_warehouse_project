@@ -11,8 +11,27 @@ data from two source systems (CRM and ERP) into one model for analysis.
 | **Silver** | Cleaned and standardized data | Done |
 | **Gold** | Business-ready views for reporting | Done |
 
-[docs/data_flow.drawio](docs/data_flow.drawio) shows how each file moves through the
-layers. Open it with Draw.io.
+### Data flow
+
+How each source file moves through the layers:
+
+![Data flow from the CRM and ERP files through bronze and silver to the gold views](docs/images/data_flow.png)
+
+### Data integration
+
+How the CRM and ERP tables connect:
+
+![Links between the CRM and ERP tables](docs/images/data_integration.png)
+
+### Data model
+
+The gold views form a star schema. Every column is described in the
+[data catalog](docs/data_catalog.md).
+
+![Star schema with fact_sales linked to dim_customers and dim_products](docs/images/data_model.png)
+
+The editable Draw.io files are in [docs](docs). After changing one, export it again
+to `docs/images/`.
 
 ### Silver progress
 
@@ -28,13 +47,6 @@ layers. Open it with Draw.io.
 - [x] `dim_customers`
 - [x] `dim_products`
 - [x] `fact_sales`
-
-The three views form a star schema, drawn in
-[docs/data_model.drawio](docs/data_model.drawio).
-[docs/data_integration.drawio](docs/data_integration.drawio) shows how the CRM and
-ERP tables connect. Open both with Draw.io.
-
-Every column is described in the [data catalog](docs/data_catalog.md).
 
 ## Project structure
 
