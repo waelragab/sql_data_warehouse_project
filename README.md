@@ -26,6 +26,9 @@ data from two source systems (CRM and ERP) into one model for analysis.
 - [x] `dim_products`
 - [x] `fact_sales`
 
+The three views form a star schema, drawn in
+[docs/data_model.drawio](docs/data_model.drawio) (open it with Draw.io).
+
 ## Project structure
 
 ```
@@ -35,6 +38,7 @@ scripts/
   silver/             Tables and load procedure for the cleaned data
   gold/               Business-ready views
 tests/                Data quality checks
+docs/                 Data model diagram
 ```
 
 ## How to run
