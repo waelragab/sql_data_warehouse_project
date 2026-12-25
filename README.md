@@ -11,6 +11,9 @@ data from two source systems (CRM and ERP) into one model for analysis.
 | **Silver** | Cleaned and standardized data | Done |
 | **Gold** | Business-ready views for reporting | Done |
 
+[docs/data_flow.drawio](docs/data_flow.drawio) shows how each file moves through the
+layers. Open it with Draw.io.
+
 ### Silver progress
 
 - [x] `crm_cust_info`
